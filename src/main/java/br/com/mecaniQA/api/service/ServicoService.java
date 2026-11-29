@@ -5,6 +5,7 @@ import br.com.mecaniQA.api.repository.ServicoRepository;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,37 +24,42 @@ public class ServicoService {
         return repository.findAll();
     }
     //GET BY ID
-    public Servico getServicoById(Integer idServico){
+    public Servico getServicoById(Long idServico){
         return repository.findById(idServico)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço não encontrado."));
     }
     //POST
+    @Transactional
     public Servico salvarServico(Servico servico){
         validarServico(servico);
         return repository.save(servico);
     }
     //PUT - tempoEstimado
-    public Servico updateTempoEstimado(Integer idServico, Integer novoTempoEstimado){
+    @Transactional
+    public Servico updateTempoEstimado(Long idServico, Integer novoTempoEstimado){
         validarTempoEstimado(novoTempoEstimado);
         Servico servico = getServicoById(idServico);
         servico.setTempoEstimado(novoTempoEstimado);
         validarServico(servico);
-        return repository.update(servico);
+        return repository.save(servico);
     }
     //PUT - custoTabelado
-    public Servico updateCustoTabelado(Integer idServico, BigDecimal novoCustoTabelado){
+    @Transactional
+    public Servico updateCustoTabelado(Long idServico, BigDecimal novoCustoTabelado){
         validarCustoTabelado(novoCustoTabelado);
         Servico servico = getServicoById(idServico);
         servico.setCustoTabelado(novoCustoTabelado);
         validarServico(servico);
-        return repository.update(servico);
+        return repository.save(servico);
     }
     //DELETE
-    public boolean deletarServico(Integer idServico){
+    @Transactional
+    public boolean deletarServico(Long idServico){
         if (!repository.existsById(idServico)){
             throw new RecursoNaoEncontradoException("Serviço não econtrado.");
         }
-        return repository.deleteById(idServico);
+        repository.deleteById(idServico);
+        return true;
     }
 
     // -- VALIDAÇÕES CUSTOMIZADAS --

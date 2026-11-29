@@ -18,10 +18,16 @@ import java.util.List;
 @RequestMapping("/api/pedidos")
 public class PedidoPecasController {
     private final PedidoPecasService pedidoPecasService;
+    private final PedidoPecasMapper pedidoPecasMapper;
+    private final ItemPedidoMapper itemPedidoMapper;
 
     // Declarando Controller
-    public PedidoPecasController(PedidoPecasService pedidoPecasService) {
+    public PedidoPecasController(PedidoPecasService pedidoPecasService,
+                                 PedidoPecasMapper pedidoPecasMapper,
+                                 ItemPedidoMapper itemPedidoMapper) {
         this.pedidoPecasService = pedidoPecasService;
+        this.pedidoPecasMapper = pedidoPecasMapper;
+        this.itemPedidoMapper = itemPedidoMapper;
     }
 
     // GET ALL
@@ -30,7 +36,7 @@ public class PedidoPecasController {
         List<PedidoPecas> lista = pedidoPecasService.getAllPedidoPecas();
         List<PedidoPecasDTO> dtoList = new ArrayList<>();
         for (PedidoPecas p : lista) {
-            dtoList.add(PedidoPecasMapper.toDTO(p));
+            dtoList.add(pedidoPecasMapper.toDTO(p));
         }
         return ResponseEntity.ok(dtoList);
     }
@@ -39,18 +45,18 @@ public class PedidoPecasController {
     @GetMapping("/{idPedido}")
     public ResponseEntity<PedidoPecasDTO> getPedidoById(@PathVariable("idPedido") Long idPedido) {
         PedidoPecas pedido = pedidoPecasService.getPedidoPecasById(idPedido);
-        return ResponseEntity.ok(PedidoPecasMapper.toDTO(pedido));
+        return ResponseEntity.ok(pedidoPecasMapper.toDTO(pedido));
     }
 
     // [POST] US03 - Criar um novo Pedido de Peças
     @PostMapping("/salvarPedido")
     public ResponseEntity<PedidoPecasDTO> criarPedido(@RequestBody PedidoPecasDTO dto) {
         // Converte DTO para Model
-        PedidoPecas novoPedido = PedidoPecasMapper.toEntity(dto);
+        PedidoPecas novoPedido = pedidoPecasMapper.toEntity(dto);
         // Chama a regra de negócio do Service
         PedidoPecas pedidoSalvo = pedidoPecasService.adicionarPedido(novoPedido);
         // Retorna 201 Created com o DTO do pedido criado
-        return ResponseEntity.status(201).body(PedidoPecasMapper.toDTO(pedidoSalvo));
+        return ResponseEntity.status(201).body(pedidoPecasMapper.toDTO(pedidoSalvo));
     }
 
     // [POST] US04 - Adicionar peças e quantidades a um pedido existente
@@ -60,18 +66,13 @@ public class PedidoPecasController {
             @RequestBody ItemPedidoDTO itemDto) {
 
         // 1. Converte o DTO do item para o Model
-        ItemPedido item = ItemPedidoMapper.toEntity(itemDto);
+        ItemPedido item = itemPedidoMapper.toEntity(itemDto);
 
         // 2. Chama o Service para anexar o item ao pedido
         PedidoPecas pedidoAtualizado = pedidoPecasService.addItemAoPedido(idPedido, item);
 
-        // 3. Se o pedido não existir, retorna 404 Not Found
-        if (pedidoAtualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-
         // 4. Retorna 200 OK com o Pedido completo e a lista de itens atualizada
-        return ResponseEntity.ok(PedidoPecasMapper.toDTO(pedidoAtualizado));
+        return ResponseEntity.ok(pedidoPecasMapper.toDTO(pedidoAtualizado));
     }
 
     // [PUT] US05 - Modificar o status do Pedido (Orçando, Entregue, Pago/Faturado)
@@ -82,19 +83,12 @@ public class PedidoPecasController {
 
         PedidoPecas pedidoAtualizado = pedidoPecasService.modificarStatus(idPedido, novoStatus);
 
-        if (pedidoAtualizado == null) {
-            return ResponseEntity.notFound().build();
-        }
-
-        return ResponseEntity.ok(PedidoPecasMapper.toDTO(pedidoAtualizado));
+        return ResponseEntity.ok(pedidoPecasMapper.toDTO(pedidoAtualizado));
     }
 
     @DeleteMapping("/deletarPedido/{idPedido}")
     public ResponseEntity<Void> deletarPedido(@PathVariable("idPedido") Long idPedido){
-        boolean removido = pedidoPecasService.deletarPedido(idPedido);
-        if (!removido){
-            return ResponseEntity.notFound().build();
-        }
+        pedidoPecasService.deletarPedido(idPedido);
         return ResponseEntity.noContent().build();
     }
 }

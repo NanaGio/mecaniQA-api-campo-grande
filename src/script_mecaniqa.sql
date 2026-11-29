@@ -18,7 +18,7 @@ USE mecaniqa;
 -- Peça
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_peca (
-    peca_id                 INT          NOT NULL AUTO_INCREMENT,
+    peca_id                 BIGINT       NOT NULL AUTO_INCREMENT,
     cod_barras              VARCHAR(13),
     fornecedor              VARCHAR(30),
     quant_estoque           INT,
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS tb_peca (
 -- Serviço
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_servico (
-    servico_id              INT NOT NULL AUTO_INCREMENT,
+    servico_id              BIGINT NOT NULL AUTO_INCREMENT,
     nome_servico            VARCHAR(30),
     tempo_estimado          INT,
     custo_tabelado          DECIMAL(10,2),
@@ -49,8 +49,8 @@ CREATE TABLE IF NOT EXISTS tb_servico (
 -- Ordem de serviço
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_ordem_servico (
-    id_ordem_servico     INT NOT NULL AUTO_INCREMENT,
-    status_ordem_servico ENUM('ABERTO','PENDENTE_PAGAMENTO','PAGO','EM_EXECUCAO','EXECUTADO'),
+    id_ordem_servico     BIGINT NOT NULL AUTO_INCREMENT,
+    status_ordem_servico ENUM('ABERTO','PENDENTE_PAGAMENTO','PAGO','EM_EXECUCAO','EXECUTADO') NOT NULL DEFAULT 'ABERTO',
     PRIMARY KEY (id_ordem_servico)
     );
 
@@ -58,9 +58,9 @@ CREATE TABLE IF NOT EXISTS tb_ordem_servico (
 -- Pedido de peças
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_pedido_pecas (
-    id_pedido_pecas     INT NOT NULL AUTO_INCREMENT,
-    peca_id             INT,
-    status_pedido_pecas ENUM('ORCANDO','PENDENTE_PAGAMENTO','PAGO','ENTREGUE'),
+    id_pedido_pecas     BIGINT NOT NULL AUTO_INCREMENT,
+    peca_id             BIGINT,
+    status_pedido_pecas ENUM('ORCANDO','PENDENTE_PAGAMENTO','PAGO','ENTREGUE') NOT NULL DEFAULT 'ORCANDO',
     PRIMARY KEY (id_pedido_pecas),
     CONSTRAINT tb_pedido_pecas_ibfk_1 FOREIGN KEY (peca_id) REFERENCES tb_peca (peca_id)
     );
@@ -69,10 +69,10 @@ CREATE TABLE IF NOT EXISTS tb_pedido_pecas (
 -- Itens do pedido (relação 1:N com tb_pedido_pecas)
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS tb_item_pedido (
-    id_item_pedido  INT NOT NULL AUTO_INCREMENT,
-    peca_id         INT,
-    quantidade      INT,
-    id_pedido_pecas INT NOT NULL,
+    id_item_pedido  BIGINT NOT NULL AUTO_INCREMENT,
+    peca_id         BIGINT NOT NULL,
+    quantidade      INT NOT NULL,
+    id_pedido_pecas BIGINT NOT NULL,
     PRIMARY KEY (id_item_pedido),
     CONSTRAINT tb_item_pedido_ibfk_1  FOREIGN KEY (peca_id) REFERENCES tb_peca (peca_id),
     CONSTRAINT fk_item_pedido_pedido  FOREIGN KEY (id_pedido_pecas) REFERENCES tb_pedido_pecas (id_pedido_pecas)

@@ -3,12 +3,12 @@ package br.com.mecaniQA.api.DTO;
 import java.math.BigDecimal;
 
 public class ServicoDTO {
-    private Integer idServico;
+    private Long idServico;
     private String nomeServico;
     private Integer tempoEstimado;
     private BigDecimal custoTabelado;
 
-    public ServicoDTO(Integer idServico, String nomeServico, Integer tempoEstimado, BigDecimal custoTabelado){
+    public ServicoDTO(Long idServico, String nomeServico, Integer tempoEstimado, BigDecimal custoTabelado){
         this.idServico = idServico;
         this.nomeServico = nomeServico;
         this.tempoEstimado = tempoEstimado;
@@ -20,11 +20,11 @@ public class ServicoDTO {
 
     }
 
-    public Integer getIdServico() {
+    public Long getIdServico() {
         return idServico;
     }
 
-    public void setIdServico(Integer idServico) {
+    public void setIdServico(Long idServico) {
         this.idServico = idServico;
     }
 

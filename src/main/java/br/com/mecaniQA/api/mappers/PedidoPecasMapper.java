@@ -3,30 +3,23 @@ package br.com.mecaniQA.api.mappers;
 import br.com.mecaniQA.api.DTO.ItemPedidoDTO;
 import br.com.mecaniQA.api.DTO.PedidoPecasDTO;
 import br.com.mecaniQA.api.model.ItemPedido;
-import br.com.mecaniQA.api.model.Peca;
 import br.com.mecaniQA.api.model.PedidoPecas;
-import br.com.mecaniQA.api.model.enums.StatusPedidoPecas;
+import org.springframework.stereotype.Component;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Component
 public class PedidoPecasMapper {
-    public static PedidoPecas map(ResultSet resultado, Peca peca, List<ItemPedido> itens) throws SQLException{
-        PedidoPecas pedidoPecas = new PedidoPecas();
-        pedidoPecas.setId(resultado.getLong("id_pedido_pecas"));
-        String status = resultado.getString("status_pedido_pecas");
-        if (status != null) {
-            pedidoPecas.setStatus(StatusPedidoPecas.valueOf(status));
-        }
-        pedidoPecas.setItens(itens);
-        return pedidoPecas;
+    private final ItemPedidoMapper itemPedidoMapper;
+
+    public PedidoPecasMapper(ItemPedidoMapper itemPedidoMapper) {
+        this.itemPedidoMapper = itemPedidoMapper;
     }
 
     // DTO -> Model
-    public static PedidoPecas toEntity(PedidoPecasDTO dto) {
+    public PedidoPecas toEntity(PedidoPecasDTO dto) {
         if (dto == null) return null;
 
         PedidoPecas pedido = new PedidoPecas();
@@ -35,7 +28,7 @@ public class PedidoPecasMapper {
 
         if (dto.getItens() != null) {
             List<ItemPedido> itens = dto.getItens().stream()
-                    .map(ItemPedidoMapper::toEntity)
+                    .map(itemPedidoMapper::toEntity)
                     .collect(Collectors.toList());
             pedido.setItens(itens);
         } else {
@@ -46,7 +39,7 @@ public class PedidoPecasMapper {
     }
 
     // Model -> DTO
-    public static PedidoPecasDTO toDTO(PedidoPecas entity) {
+    public PedidoPecasDTO toDTO(PedidoPecas entity) {
         if (entity == null) return null;
 
         PedidoPecasDTO dto = new PedidoPecasDTO();
@@ -55,7 +48,7 @@ public class PedidoPecasMapper {
 
         if (entity.getItens() != null) {
             List<ItemPedidoDTO> itensDto = entity.getItens().stream()
-                    .map(ItemPedidoMapper::toDTO)
+                    .map(itemPedidoMapper::toDTO)
                     .collect(Collectors.toList());
             dto.setItens(itensDto);
         } else {

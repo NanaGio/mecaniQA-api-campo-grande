@@ -1,29 +1,74 @@
 package br.com.mecaniQA.api.model;
 
 import br.com.mecaniQA.api.model.enums.CategoriaPeca;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-// TERMINAR MÉTODOS!
+@Entity
+@Table(name = "tb_peca")
 public class Peca {
-    private Integer idPeca;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "peca_id")
+    private Long idPeca;
+
+    @Column(name = "cod_barras", length = 13)
     private String codigoDeBarras;
+
+    @Column(name = "fornecedor", length = 30)
     private String fornecedor;
+
+    @Column(name = "quant_estoque")
     private Integer quantidadeEstoque;
+
+    @Column(name = "preco_custo", precision = 10, scale = 2)
     private BigDecimal precoCusto;
+
+    @Column(name = "preco_venda", precision = 10, scale = 2)
     private BigDecimal precoVenda;
+
+    @Column(name = "data_cadastro", insertable = false, updatable = false)
     private LocalDateTime dataCadastro;
+
+    @Column(name = "tamanho")
     private Float tamanho;
+
+    @Column(name = "cor", length = 15)
     private String cor;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "categoria_peca")
     private CategoriaPeca categoriaPeca;
+
+    @Column(name = "data_ultima_atualizacao", insertable = false, updatable = false)
     private LocalDateTime dataUltimaAtualizacao;
 
+    @OneToMany(mappedBy = "peca")
+    private List<PedidoPecas> pedidos = new ArrayList<>();
+
+    @OneToMany(mappedBy = "peca")
+    private List<ItemPedido> itensPedido = new ArrayList<>();
+
+    public Peca() {
+    }
+
     // GET & SET [ idPeca ]
-    public Integer getIdPeca() {
+    public Long getIdPeca() {
         return idPeca;
     }
-    public void setIdPeca(Integer idPeca) {
+    public void setIdPeca(Long idPeca) {
         this.idPeca = idPeca;
     }
 
@@ -102,5 +147,13 @@ public class Peca {
     //GET & SET [ DataUltimaAtualizacao ]
     public LocalDateTime getDataUltimaAtualizacao() { return dataUltimaAtualizacao;}
     public void setDataUltimaAtualizacao(LocalDateTime dataUltimaAtualizacao) {this.dataUltimaAtualizacao = dataUltimaAtualizacao;}
+
+    public List<PedidoPecas> getPedidos() {
+        return pedidos;
+    }
+
+    public List<ItemPedido> getItensPedido() {
+        return itensPedido;
+    }
 
 }

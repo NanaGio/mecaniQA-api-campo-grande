@@ -7,9 +7,9 @@ import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.exception.RegraNegocioException;
 import br.com.mecaniQA.api.repository.OrdemServicoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OrdemServicoService {
@@ -31,6 +31,7 @@ public class OrdemServicoService {
     }
 
     // [POST] US01 - Criar uma nova Ordem de Serviço (OS)
+    @Transactional
     public OrdemServico criarOrdem(OrdemServico ordemServico) {
         validarOrdem(ordemServico);
         if (ordemServico.getStatus() == null) {
@@ -40,6 +41,7 @@ public class OrdemServicoService {
     }
 
     // [PUT] US02 - Modificar o status da Ordem de Serviço (Aberto, Em Execução, Executado, etc.)
+    @Transactional
     public OrdemServico modificarOrdem (Long id, StatusOrdemServico novoStatus){
         validarId(id);
         if (novoStatus == null) {
@@ -48,16 +50,18 @@ public class OrdemServicoService {
         OrdemServico ordem = getOrdemServicoById(id);
         validarTransicao(ordem.getStatus(), novoStatus);
         ordem.setStatus(novoStatus);
-        return repository.update(ordem);
+        return repository.save(ordem);
     }
 
     //DELETE
+    @Transactional
     public boolean deletarOrdem(Long id) {
         validarId(id);
         if (!repository.existsById(id)) {
             throw new RecursoNaoEncontradoException("Ordem de serviço não encontrada: " + id);
         }
-        return repository.deleteById(id);
+        repository.deleteById(id);
+        return true;
     }
 
     // -- VALIDAÇÕES CUSTOMIZADAS --
