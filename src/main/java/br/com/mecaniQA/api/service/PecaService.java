@@ -4,6 +4,7 @@ import br.com.mecaniQA.api.repository.PecaRepository;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,12 +24,13 @@ public class PecaService {
     }
 
     // GET BY ID
-    public Peca getById(Integer idPeca){
+    public Peca getById(Long idPeca){
         return repository.findById(idPeca)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Peça não encontrada"));
     }
 
     //POST
+    @Transactional
     public Peca salvarPeca(Peca peca){
         validarPeca(peca);
         return repository.save(peca);
@@ -37,37 +39,42 @@ public class PecaService {
     //PUT - EU QUERO atualizar os preços de custo/venda e a quantidade de uma Peça existente
     //PUT PREÇO CUSTO
     // PUT - preço de custo
-    public Peca updatePrecoCusto(Integer idPeca, BigDecimal novoPrecoCusto) {
+    @Transactional
+    public Peca updatePrecoCusto(Long idPeca, BigDecimal novoPrecoCusto) {
         validarPreco(novoPrecoCusto, "Preço de custo");
-        getById(idPeca);
-        repository.updatePrecoCusto(idPeca, novoPrecoCusto);
-        return getById(idPeca);
+        Peca peca = getById(idPeca);
+        peca.setPrecoCusto(novoPrecoCusto);
+        return repository.save(peca);
     }
 
     // PUT - preço de venda
-    public Peca updatePrecoVenda(Integer idPeca, BigDecimal novoPrecoVenda) {
+    @Transactional
+    public Peca updatePrecoVenda(Long idPeca, BigDecimal novoPrecoVenda) {
         validarPreco(novoPrecoVenda, "Preço de venda");
-        getById(idPeca);
-        repository.updatePrecoVenda(idPeca, novoPrecoVenda);
-        return getById(idPeca);
+        Peca peca = getById(idPeca);
+        peca.setPrecoVenda(novoPrecoVenda);
+        return repository.save(peca);
     }
 
     // PUT - quantidade em estoque
-    public Peca updateQuantidade(Integer idPeca, Integer novaQuantidade) {
+    @Transactional
+    public Peca updateQuantidade(Long idPeca, Integer novaQuantidade) {
         if (novaQuantidade == null || novaQuantidade < 0) {
             throw new DadosInvalidosException("A quantidade em estoque não pode ser negativa.");
         }
-        getById(idPeca);
-        repository.updateQuantidade(idPeca, novaQuantidade);
-        return getById(idPeca);
+        Peca peca = getById(idPeca);
+        peca.setQuantidadeEstoque(novaQuantidade);
+        return repository.save(peca);
     }
 
     //DELETE
-    public boolean deletarPeca(Integer idPeca){
+    @Transactional
+    public boolean deletarPeca(Long idPeca){
         if (!repository.existsById(idPeca)) {
             throw new RecursoNaoEncontradoException("Peça não encontrada");
         }
-        return repository.deleteById(idPeca);
+        repository.deleteById(idPeca);
+        return true;
     }
 
     // -- VALIDAÇÕES CUSTOMIZADAS --

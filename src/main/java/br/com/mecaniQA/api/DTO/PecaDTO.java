@@ -5,7 +5,7 @@ import br.com.mecaniQA.api.model.enums.CategoriaPeca;
 import java.math.BigDecimal;
 
 public class PecaDTO {
-    private Integer idPeca;
+    private Long idPeca;
     private String codigoDeBarras;
     private String fornecedor;
     private Integer quantidadeEstoque;
@@ -15,7 +15,7 @@ public class PecaDTO {
     private BigDecimal precoCusto;
     private BigDecimal precoVenda;
 
-    public PecaDTO(Integer idPeca, String codigoDeBarras, String fornecedor, Integer quantidadeEstoque, Float tamanho,
+    public PecaDTO(Long idPeca, String codigoDeBarras, String fornecedor, Integer quantidadeEstoque, Float tamanho,
                    String cor, CategoriaPeca categoriaPeca, BigDecimal precoCusto, BigDecimal precoVenda){
         this.idPeca = idPeca;
         this.codigoDeBarras = codigoDeBarras;
@@ -33,11 +33,11 @@ public class PecaDTO {
 
     }
 
-    public Integer getIdPeca() {
+    public Long getIdPeca() {
         return idPeca;
     }
 
-    public void setIdPeca(Integer idPeca) {
+    public void setIdPeca(Long idPeca) {
         this.idPeca = idPeca;
     }
 

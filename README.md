@@ -1,49 +1,61 @@
-# MecaniQA API
+# MecâniQA API
 
-API REST da MecaniQA, desenvolvida em Java com Spring Boot. O projeto organiza as funcionalidades em controllers, services, repositories, models e DTOs. Os repositories acessam o MySQL usando JDBC.
+API REST da MecâniQA em Java 21, Spring Boot e Spring Data JPA, com MySQL como banco de dados. A persistência é feita por entidades JPA e interfaces `JpaRepository`; a aplicação não usa repositórios JDBC manuais.
 
 ## Requisitos
 
 - JDK 21
-- MySQL
+- MySQL 8
+- PowerShell ou Git Bash para executar os comandos
 
-## Configuração do banco
+## Configurar o banco
 
-A aplicação espera o banco `MECANIQA` no MySQL local, porta `3307`. O script de criação das tabelas está em [`src/script_mecaniqa.sql`](src/script_mecaniqa.sql).
+O script DDL está em [`src/script_mecaniqa.sql`](src/script_mecaniqa.sql). Ele cria o banco `mecaniqa`. A configuração da aplicação usa `localhost:3306`; confirme que o serviço MySQL está ativo nessa porta.
 
-As credenciais são lidas destas variáveis de ambiente:
+A aplicação lê as credenciais pelas variáveis de ambiente:
 
-| Variável | Padrão |
+| Variável | Valor usado |
 | --- | --- |
-| `DB_USER` | `root` |
-| `DB_PASSWORD` | sem valor padrão; deve ser definida |
+| `DB_USER` | `root`, se não definida |
+| `DB_PASSWORD` | Obrigatória, sem valor padrão |
 
-No PowerShell, configure-as antes de iniciar a aplicação:
+No PowerShell, antes de iniciar a API:
 
 ```powershell
 $env:DB_USER = "root"
 $env:DB_PASSWORD = "sua_senha"
 ```
 
-## Executar
+No IntelliJ, defina as mesmas variáveis em **Run/Debug Configurations → Environment variables** da configuração `ApiApplication`.
+
+## Executar a API
+
+No PowerShell, na pasta do projeto:
 
 ```powershell
 .\gradlew.bat bootRun
 ```
 
-A API usa a porta `8081`.
+A API fica disponível em `http://localhost:8081`. O MySQL precisa estar rodando antes da inicialização para o Hibernate obter a conexão e configurar o dialeto.
 
-## Estrutura do código
+## Organização
 
-- `controllers`: endpoints HTTP e conversão das respostas.
-- `service`: regras de negócio.
-- `repository`: acesso e persistência dos dados.
-- `model`: entidades usadas pela aplicação.
+- `controllers`: endpoints REST e conversão de entrada/saída por DTOs.
+- `service`: validações e regras de negócio; operações de escrita usam `@Transactional`.
+- `repository`: interfaces Spring Data JPA que estendem `JpaRepository`.
+- `model`: entidades JPA e enumerações.
 - `DTO`: objetos de entrada e saída da API.
-- `mappers`: conversão entre DTOs, models e resultados JDBC.
+- `mappers`: conversão entre entidades e DTOs, registrados como componentes Spring.
+- `exception`: exceções de domínio e respostas padronizadas via `@RestControllerAdvice`.
 
-O fluxo de uma requisição é `Controller → Service → Repository → MySQL`. A conexão JDBC é fornecida pelo Spring por meio de `DataSource`.
+O fluxo de uma requisição é `Controller → Service → Repository → MySQL`. O Hibernate faz o mapeamento entre entidades e tabelas.
 
-## Ordem de serviço
+## Exercitar os endpoints
 
-`OrdemServicoRepository` está sendo preparado para substituir a persistência em memória por JDBC, seguindo a interface genérica `Repository<OrdemServico, Long>`. A implementação dos métodos de persistência está em andamento.
+A sequência CRUD está em [`postman/mecaniqa-crud.sh`](postman/mecaniqa-crud.sh). Execute-a no Git Bash ou WSL:
+
+```bash
+bash postman/mecaniqa-crud.sh
+```
+
+O script solicita os IDs das respostas de criação. Digite o ID correspondente de cada POST para que atualizações e exclusões atinjam o registro criado nesse teste.

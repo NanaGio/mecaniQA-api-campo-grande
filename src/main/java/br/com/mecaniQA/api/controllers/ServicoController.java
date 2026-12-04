@@ -16,9 +16,11 @@ import java.util.List;
 public class ServicoController {
 
     private final ServicoService servicoService;
+    private final ServicoMapper servicoMapper;
 
-    public ServicoController(ServicoService servicoService) {
+    public ServicoController(ServicoService servicoService, ServicoMapper servicoMapper) {
         this.servicoService = servicoService;
+        this.servicoMapper = servicoMapper;
     }
 
 
@@ -28,56 +30,44 @@ public class ServicoController {
         List<Servico> lista = servicoService.GetAllServicos();
         List<ServicoDTO> dtoList = new ArrayList<>();
         for (Servico s : lista) {
-            dtoList.add(ServicoMapper.toDTO(s));
+            dtoList.add(servicoMapper.toDTO(s));
         }
         return ResponseEntity.ok(dtoList);
     }
 
     // GET BY ID
     @GetMapping("/{idServico}")
-    public ResponseEntity<ServicoDTO> getServicoById(@PathVariable("idServico") Integer idServico){
+    public ResponseEntity<ServicoDTO> getServicoById(@PathVariable("idServico") Long idServico){
         Servico servico = servicoService.getServicoById(idServico);
-        if (servico == null){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(ServicoMapper.toDTO(servico));
+        return ResponseEntity.ok(servicoMapper.toDTO(servico));
     }
 
     // POST
     @PostMapping("/salvarServico")
     public ResponseEntity<ServicoDTO> salvarServico(@RequestBody ServicoDTO dto){
-        Servico servico = ServicoMapper.toEntity(dto);
+        Servico servico = servicoMapper.toEntity(dto);
         Servico servicoSalvo = servicoService.salvarServico(servico);
-        return ResponseEntity.status(201).body(ServicoMapper.toDTO(servicoSalvo));
+        return ResponseEntity.status(201).body(servicoMapper.toDTO(servicoSalvo));
     }
 
     // PUT - TEMPO ESTIMADO
     @PutMapping("/updateTempoEstimado/{idServico}")
-    public ResponseEntity<ServicoDTO> updateTempoEstimado(@PathVariable("idServico") Integer idServico, @RequestBody Integer novoTempoEstimado){
+    public ResponseEntity<ServicoDTO> updateTempoEstimado(@PathVariable("idServico") Long idServico, @RequestBody Integer novoTempoEstimado){
         Servico servicoAtualizado = servicoService.updateTempoEstimado(idServico, novoTempoEstimado);
-        if (servicoAtualizado == null){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(ServicoMapper.toDTO(servicoAtualizado));
+        return ResponseEntity.ok(servicoMapper.toDTO(servicoAtualizado));
     }
 
     // PUT - CUSTO TABELADO
     @PutMapping("/updateCustoTabelado/{idServico}")
-    public ResponseEntity<ServicoDTO> updateCustoTabelado(@PathVariable("idServico") Integer idServico, @RequestBody BigDecimal novoCustoTabelado){
+    public ResponseEntity<ServicoDTO> updateCustoTabelado(@PathVariable("idServico") Long idServico, @RequestBody BigDecimal novoCustoTabelado){
         Servico servicoAtualizado = servicoService.updateCustoTabelado(idServico, novoCustoTabelado);
-        if (servicoAtualizado == null){
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(ServicoMapper.toDTO(servicoAtualizado));
+        return ResponseEntity.ok(servicoMapper.toDTO(servicoAtualizado));
     }
 
     // DELETE
     @DeleteMapping("/deletarServico/{idServico}")
-    public ResponseEntity<Void> deleteServico(@PathVariable("idServico") Integer idServico){
-        boolean removido = servicoService.deletarServico(idServico);
-        if (!removido){
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> deleteServico(@PathVariable("idServico") Long idServico){
+        servicoService.deletarServico(idServico);
         return ResponseEntity.noContent().build();
     }
 }

@@ -2,20 +2,11 @@ package br.com.mecaniQA.api.mappers;
 
 import br.com.mecaniQA.api.DTO.ServicoDTO;
 import br.com.mecaniQA.api.model.Servico;
+import org.springframework.stereotype.Component;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-
+@Component
 public class ServicoMapper {
-    public static Servico map(ResultSet resultado) throws SQLException {
-        Servico servico = new Servico();
-        servico.setIdServico(resultado.getInt("servico_id"));
-        servico.setNomeServico(resultado.getString("nome_servico"));
-        servico.setTempoEstimado(resultado.getInt("tempo_estimado"));
-        servico.setCustoTabelado(resultado.getBigDecimal("custo_tabelado"));
-        return servico;
-    }
-    public static Servico toEntity(ServicoDTO dto){
+    public Servico toEntity(ServicoDTO dto){
         if (dto == null) return null;
 
         Servico servico = new Servico();
@@ -26,7 +17,7 @@ public class ServicoMapper {
         return servico;
     }
 
-    public static ServicoDTO toDTO(Servico entity){
+    public ServicoDTO toDTO(Servico entity){
         if (entity == null) return null;
 
         ServicoDTO dto = new ServicoDTO();

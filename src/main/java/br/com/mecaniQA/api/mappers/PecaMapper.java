@@ -2,30 +2,12 @@ package br.com.mecaniQA.api.mappers;
 
 import br.com.mecaniQA.api.DTO.PecaDTO;
 import br.com.mecaniQA.api.model.Peca;
-import br.com.mecaniQA.api.model.enums.CategoriaPeca;
+import org.springframework.stereotype.Component;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.LocalDateTime;
-
+@Component
 public class PecaMapper {
-    public static Peca map(ResultSet resultado) throws SQLException {
-        Peca peca = new Peca();
-        peca.setIdPeca(resultado.getInt("peca_id"));
-        peca.setCodigoDeBarras(resultado.getString("cod_barras"));
-        peca.setFornecedor(resultado.getString("fornecedor"));
-        peca.setQuantidadeEstoque(resultado.getInt("quant_estoque"));
-        peca.setPrecoCusto(resultado.getBigDecimal("preco_custo"));
-        peca.setPrecoVenda(resultado.getBigDecimal("preco_venda"));
-        peca.setDataCadastro(resultado.getObject("data_cadastro", LocalDateTime.class));
-        peca.setTamanho(resultado.getObject("tamanho", Float.class));
-        peca.setCor(resultado.getString("cor"));
-        peca.setCategoriaPeca(CategoriaPeca.valueOf(resultado.getString("categoria_peca")));
-        peca.setDataUltimaAtualizacao(resultado.getObject("data_ultima_atualizacao", LocalDateTime.class));
-        return peca;
-    }
     // DTO -> Model
-    public static Peca toEntity(PecaDTO dto){
+    public Peca toEntity(PecaDTO dto){
         if (dto == null) return null;
 
         Peca peca = new Peca();
@@ -42,7 +24,7 @@ public class PecaMapper {
     }
 
     // Model -> DTO
-    public static PecaDTO toDTO(Peca entity){
+    public PecaDTO toDTO(Peca entity){
         if (entity == null) return null;
 
         PecaDTO dto = new PecaDTO();
